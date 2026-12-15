@@ -1,25 +1,43 @@
-struct INSTRUCTION
-    name::String
-    operate::Function
-end
+const fontset = UInt8[
+	0xF0, 0x90, 0x90, 0x90, 0xF0, # 0
+	0x20, 0x60, 0x20, 0x20, 0x70, # 1
+	0xF0, 0x10, 0xF0, 0x80, 0xF0, # 2
+	0xF0, 0x10, 0xF0, 0x10, 0xF0, # 3
+	0x90, 0x90, 0xF0, 0x10, 0x10, # 4
+	0xF0, 0x80, 0xF0, 0x10, 0xF0, # 5
+	0xF0, 0x80, 0xF0, 0x90, 0xF0, # 6
+	0xF0, 0x10, 0x20, 0x40, 0x40, # 7
+	0xF0, 0x90, 0xF0, 0x90, 0xF0, # 8
+	0xF0, 0x90, 0xF0, 0x10, 0xF0, # 9
+	0xF0, 0x90, 0xF0, 0x90, 0x90, # A
+	0xE0, 0x90, 0xE0, 0x90, 0xE0, # B
+	0xF0, 0x80, 0x80, 0x80, 0xF0, # C
+	0xE0, 0x90, 0x90, 0x90, 0xE0, # D
+	0xF0, 0x80, 0xF0, 0x80, 0xF0, # E
+	0xF0, 0x80, 0xF0, 0x80, 0x80, # F
+]
 
 
-mutable struct CPU
-    pc::UInt16
-    i::UInt16
-    vc::Vector{UInt8, 16}
-    stack::Vector{UInt16, 16}
-    sp::UInt16
-    keys::Vector{UInt8, 16}
-    memory::Vector{UInt8, 4096}
-    screen::Matrix{UInt8}
-    opcode::UInt8
-    oprand::UInt16
-    lookup::Vector{INSTRUCTION}
-    delay_timer::UInt8
-    sound_timer::UInt8
+function init_memory()
+    mem = zeros(UInt8, 4096)
+    mem[start : start + length(fontset)-1] .= fontset
+    return mem
 
-    waiting_for_key::Bool
-    wait_key_register::Bool
-    wait_key_pressed::Bool
+
+@kwdef mutable struct CPU
+    pc::UInt16 = 0x0200
+    i::UInt16 = 0x0000
+    vc::Vector{UInt8} = zeros(UInt8, 16)
+    stack::Vector{UInt16} = zeros(UInt16, 16)
+    sp::UInt16 = 0x0000
+    keys::Vector{UInt8} = zeros(UInt16, 16)
+    memory::Vector{UInt8} = init_memory()
+    screen::Matrix{UInt8} = zeros(UInt8, 32, 64)
+    opcode::UInt8 = 0x00
+    oprand::UInt16 = 0x0000
+    delay_timer::UInt8 = 0x0000
+    sound_timer::UInt8 = 0x0000
+    waiting_for_key::Bool = false
+    wait_key_register::Bool = false
+    wait_key_pressed::Int8 = -1
 end
