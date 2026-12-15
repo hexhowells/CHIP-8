@@ -43,5 +43,26 @@ end
     wait_key_pressed::Int8 = -1
 end
 
+
+function reset!(cpu::CPU)
+    cpu.pc = 0x0200
+    cpu.waiting_for_key = -1
+    cpu.i = 0x0000
+    cpu.sp = 0x0000
+    cpu.delay_timer = 0x00
+    cpu.sound_timer = 0x00
+    cpu.stack = zeros(UInt16, 16)
+    cpu.vc = zeros(UInt16, 16)
+    cpu.screen = zeros(UInt8, 32, 64)
+    cpu.memory = init_memory()
+
+    return cpu
+end
+
+
+function clock!(cpu::CPU)
+    ins::UInt16 = cpu.memory[cpu.pc] << 8 | cpu.memory[cpu.pc+1]
+end
+
 cpu = CPU()
 println(string(cpu.pc, base=16, pad=4))
