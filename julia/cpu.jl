@@ -1,3 +1,9 @@
+struct INSTRUCTION
+    name::String
+    operate::Function
+end
+
+
 mutable struct CPU
     pc::UInt16
     i::UInt16
@@ -9,7 +15,7 @@ mutable struct CPU
     screen::Matrix{UInt8}
     opcode::UInt8
     oprand::UInt16
-    lookup::Array{}
+    lookup::Array{INSTRUCTION}
     delay_timer::UInt8
     sound_timer::UInt8
 
