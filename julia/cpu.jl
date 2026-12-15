@@ -20,8 +20,9 @@ const fontset = UInt8[
 
 function init_memory()
     mem = zeros(UInt8, 4096)
-    mem[start : start + length(fontset)-1] .= fontset
+    mem[1 : length(fontset)] .= fontset
     return mem
+end
 
 
 @kwdef mutable struct CPU
@@ -41,3 +42,6 @@ function init_memory()
     wait_key_register::Bool = false
     wait_key_pressed::Int8 = -1
 end
+
+cpu = CPU()
+println(string(cpu.pc, base=16, pad=4))
