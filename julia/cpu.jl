@@ -39,7 +39,7 @@ end
     delay_timer::UInt8 = 0x00
     sound_timer::UInt8 = 0x00
     waiting_for_key::Bool = false
-    wait_key_register::Bool = false
+    wait_key_register::UInt8 = 0x00
     wait_key_pressed::Int8 = Int8(-1)
 end
 
@@ -120,7 +120,7 @@ end
 
 
 function _MAP8(cpu::CPU)
-    n = UInt8(cpu.oprand & 0x00FF)
+    n = UInt8(cpu.oprand & 0x000F)
 
     if n == 0x00
         _8XY0(cpu)
@@ -216,7 +216,7 @@ end
 
 # skip one instruction if VX == NN
 function _3XNN(cpu::CPU)
-    vx = (cpu.oprand & 0x0F00) >> 8
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
     if cpu.vc[vx] == (cpu.oprand & 0x00FF)
         cpu.pc += 2
@@ -226,7 +226,7 @@ end
 
 # skip one instruction if VX != NN
 function _4XNN(cpu::CPU)
-    vx = (cpu.oprand & 0x0F00) >> 8
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
     if cpu.vc[vx] != (cpu.oprand & 0x00FF)
         cpu.pc += 2
@@ -236,8 +236,8 @@ end
 
 # skip one instruction if VX == VY
 function _5XY0(cpu::CPU)
-    vx = (cpu.oprand & 0x0F00) >> 8
-    vy = (cpu.oprand & 0x00F0) >> 4
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
     if cpu.vc[vx] == cpu.vc[vy]
         cpu.pc += 2
@@ -247,8 +247,8 @@ end
 
 # skip one instruction if VX != VY
 function _9XY0(cpu::CPU)
-    vx = (cpu.oprand & 0x0F00) >> 8
-    vy = (cpu.oprand & 0x00F0) >> 4
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
     if cpu.vc[vx] != cpu.vc[vy]
         cpu.pc += 2
@@ -258,7 +258,7 @@ end
 
 # set VX to NN
 function _6XNN(cpu::CPU)
-    vx = (cpu.oprand & 0x0F00) >> 8
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.vc[vx] = UInt8(cpu.oprand & 0x00FF)
 end
 
@@ -298,8 +298,8 @@ end
 
 # add VX + VY
 function _8XY4(cpu::CPU)
-    vx = ((cpu.oprand & 0x0F00) >> 8) + 1
-    vy = ((cpu.oprand & 0x00F0) >> 4) + 1
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
     sum = UInt16(cpu.vc[vx]) + cpu.vc[vy]
     cpu.vc[vx] = UInt8(sum & 0x00FF)
