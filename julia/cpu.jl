@@ -62,6 +62,19 @@ end
 
 function clock!(cpu::CPU)
     ins::UInt16 = cpu.memory[cpu.pc] << 8 | cpu.memory[cpu.pc+1]
+    cpu.pc += 2
+
+    cpu.opcode = ((ins & 0xF000) >> 12)
+    cpu.oprand = ins & 0x0FFF
+end
+
+
+function run_instruction(cpu::CPU)
+    if cpu.opcode == 0x00
+        _MAP0(cpu)
+    elseif cpu.opcode == 0x01
+        _1NNN(cpu)
+    end
 end
 
 
