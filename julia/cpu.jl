@@ -186,170 +186,204 @@ function _MAPF(cpu::CPU)
 end
 
 
+# clear screen
 function _00E0(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# jump
 function _1NNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# return from subroutine
 function _00EE(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# call subroutine
 function _2NNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# skip one instruction if VX == NN
 function _3XNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# skip one instruction if VX != NN
 function _4XNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# skip one instruction if VX == VY
 function _5XY0(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# skip one instruction if VX != VY
 function _9XY0(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# set VX to NN
 function _6XNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# add
 function _7XNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# set VX to VY
 function _8XY0(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# binary OR
 function _8XY1(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# binary AND
 function _8XY2(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# binary XOR
 function _8XY3(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# add VX + VY
 function _8XY4(cpu::CPU)
     println("instruction not implemented")
 end
 
+# subtract VX - VY
 function _8XY5(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# subtract VY - VX
 function _8XY7(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# 1-bit shift (right)
 function _8XY6(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# 1-bit shift (left)
 function _8XYE(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# set index
 function _ANNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# jump with offset
 function _BNNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# random number generator
 function _CXNN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# display
 function _DXYN(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# skip if key
 function _EX9E(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# skip if not key
 function _EXA1(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# set VX to delay timer
 function _FX07(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# set delay timer
 function _FX15(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# set sound timer
 function _FX18(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# add to index
 function _FX1E(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# get key
 function _FX0A(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# font character
 function _FX29(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# binary-coded decimal conversion
 function _FX33(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# store registers into memory
 function _FX55(cpu::CPU)
     println("instruction not implemented")
 end
 
 
+# load registers from memory
 function _FX65(cpu::CPU)
     println("instruction not implemented")
 end
