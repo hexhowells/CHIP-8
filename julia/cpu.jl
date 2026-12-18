@@ -220,6 +220,7 @@ function _3XNN(cpu::CPU)
 
     if cpu.vc[vx] == (cpu.oprand & 0x00FF)
         cpu.pc += 2
+    end
 end
 
 
@@ -229,6 +230,7 @@ function _4XNN(cpu::CPU)
 
     if cpu.vc[vx] != (cpu.oprand & 0x00FF)
         cpu.pc += 2
+    end
 end
 
 
@@ -239,6 +241,7 @@ function _5XY0(cpu::CPU)
 
     if cpu.vc[vx] == cpu.vc[vy]
         cpu.pc += 2
+    end
 end
 
 
@@ -249,6 +252,7 @@ function _9XY0(cpu::CPU)
 
     if cpu.vc[vx] !+ cpu.vc[vy]
         cpu.pc += 2
+    end
 end
 
 
