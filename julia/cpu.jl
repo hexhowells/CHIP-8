@@ -74,6 +74,34 @@ function run_instruction(cpu::CPU)
         _MAP0(cpu)
     elseif cpu.opcode == 0x01
         _1NNN(cpu)
+    elseif cpu.opcode == 0x02
+        _2NNN(cpu)
+    elseif cpu.opcode == 0x03
+        _3XNN(cpu)
+    elseif cpu.opcode == 0x04
+        _4XNN(cpu)
+    elseif cpu.opcode == 0x05
+        _5XY0(cpu)
+    elseif cpu.opcode == 0x06
+        _6XNN(cpu)
+    elseif cpu.opcode == 0x07
+        _7XNN(cpu)
+    elseif cpu.opcode == 0x08
+        _MAP8(cpu)
+    elseif cpu.opcode == 0x09
+        _9XY0(cpu)
+    elseif cpu.opcode == 0x0A
+        _ANNN(cpu)
+    elseif cpu.opcode == 0x0B
+        _BNNN(cpu)
+    elseif cpu.opcode == 0x0C
+        _CXNN(cpu)
+    elseif cpu.opcode == 0x0D
+        _DXYN(cpu)
+    elseif cpu.opcode == 0x0E
+        _MAPE(cpu)
+    elseif cpu.opcode == 0x0F
+        _MAPF(cpu)
     end
 end
 
