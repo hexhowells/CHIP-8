@@ -31,28 +31,28 @@ end
     vc::Vector{UInt8} = zeros(UInt8, 16)
     stack::Vector{UInt16} = zeros(UInt16, 16)
     sp::UInt16 = 0x0000
-    keys::Vector{UInt8} = zeros(UInt16, 16)
+    keys::Vector{UInt8} = zeros(UInt8, 16)
     memory::Vector{UInt8} = init_memory()
     screen::Matrix{UInt8} = zeros(UInt8, 32, 64)
     opcode::UInt8 = 0x00
     oprand::UInt16 = 0x0000
-    delay_timer::UInt8 = 0x0000
-    sound_timer::UInt8 = 0x0000
+    delay_timer::UInt8 = 0x00
+    sound_timer::UInt8 = 0x00
     waiting_for_key::Bool = false
     wait_key_register::Bool = false
-    wait_key_pressed::Int8 = -1
+    wait_key_pressed::Int8 = Int8(-1)
 end
 
 
 function reset!(cpu::CPU)
     cpu.pc = 0x0200
-    cpu.waiting_for_key = -1
+    cpu.waiting_for_key = false
     cpu.i = 0x0000
     cpu.sp = 0x0000
     cpu.delay_timer = 0x00
     cpu.sound_timer = 0x00
     cpu.stack = zeros(UInt16, 16)
-    cpu.vc = zeros(UInt16, 16)
+    cpu.vc = zeros(UInt8, 16)
     cpu.screen = zeros(UInt8, 32, 64)
     cpu.memory = init_memory()
 
@@ -61,10 +61,10 @@ end
 
 
 function clock!(cpu::CPU)
-    ins::UInt16 = cpu.memory[cpu.pc] << 8 | cpu.memory[cpu.pc+1]
+    ins = UInt16(cpu.memory[cpu.pc]) << 8 | cpu.memory[cpu.pc+1]
     cpu.pc += 2
 
-    cpu.opcode = ((ins & 0xF000) >> 12)
+    cpu.opcode = UInt8((ins & 0xF000) >> 12)
     cpu.oprand = ins & 0x0FFF
 end
 
@@ -107,7 +107,7 @@ end
 
 
 function _MAP0(cpu::CPU)
-    n::UInt8 = cpu.oprand & 0x000F
+    n = UInt8(cpu.oprand & 0x000F)
     
     if n == 0x00
         _00E0(cpu)
@@ -120,7 +120,7 @@ end
 
 
 function _MAP8(cpu::CPU)
-    n::UInt8 = cpu.oprand & 0x00FF
+    n = UInt8(cpu.oprand & 0x00FF)
 
     if n == 0x00
         _8XY0(cpu)
@@ -147,7 +147,7 @@ end
 
 
 function _MAPE(cpu::CPU)
-    n::UInt8 = cpu.oprand & 0x00FF
+    n = UInt8(cpu.oprand & 0x00FF)
 
     if n == 0x9e
         _EX9E(cpu)
@@ -160,7 +160,7 @@ end
 
 
 function _MAPF(cpu::CPU)
-    n::UInt8 = cpu.oprand & 0x00FF
+    n = UInt8(cpu.oprand & 0x00FF)
 
     if n == 0x07
         _FX07(cpu)
@@ -250,7 +250,7 @@ function _9XY0(cpu::CPU)
     vx = (cpu.oprand & 0x0F00) >> 8
     vy = (cpu.oprand & 0x00F0) >> 4
 
-    if cpu.vc[vx] !+ cpu.vc[vy]
+    if cpu.vc[vx] != cpu.vc[vy]
         cpu.pc += 2
     end
 end
@@ -259,7 +259,7 @@ end
 # set VX to NN
 function _6XNN(cpu::CPU)
     vx = (cpu.oprand & 0x0F00) >> 8
-    cpu.vc[vx] = cpu.oprand & 0x00FF
+    cpu.vc[vx] = UInt8(cpu.oprand & 0x00FF)
 end
 
 
@@ -298,7 +298,12 @@ end
 
 # add VX + VY
 function _8XY4(cpu::CPU)
-    println("instruction not implemented")
+    vx = ((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = ((cpu.oprand & 0x00F0) >> 4) + 1
+
+    sum = UInt16(cpu.vc[vx]) + cpu.vc[vy]
+    cpu.vc[vx] = UInt8(sum & 0x00FF)
+    cpu.vc[16] = UInt8(sum > 0x00FF)
 end
 
 # subtract VX - VY
