@@ -265,10 +265,10 @@ end
 
 # add
 function _7XNN(cpu::CPU)
-    vx = (cpu.oprand & 0x0F00) >> 8
-    nn = self.oprand & 0x00FF
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    nn = UInt8(cpu.oprand & 0x00FF)
 
-    cpu.vc[vx] = spu.vc[vx]
+    cpu.vc[vx] += nn
 end
 
 
