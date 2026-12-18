@@ -64,5 +64,255 @@ function clock!(cpu::CPU)
     ins::UInt16 = cpu.memory[cpu.pc] << 8 | cpu.memory[cpu.pc+1]
 end
 
+
+function _MAP0(cpu::CPU)
+    n::UInt8 = cpu.oprand & 0x000F
+    
+    if n == 0x00
+        _00E0(cpu)
+    elseif n == 0x0E
+        _00EE(cpu)
+    else
+        println("Invalid instruction nibble")
+    end
+end
+
+
+function _MAP8(cpu::CPU)
+    n::UInt8 = cpu.oprand & 0x00FF
+
+    if n == 0x00
+        _8XY0(cpu)
+    elseif n == 0x01
+        _8XY1(cpu)
+    elseif n == 0x02
+        _8XY2(cpu)
+    elseif n == 0x03
+        _8XY3(cpu)
+    elseif n == 0x04
+        _8XY4(cpu)
+    elseif n == 0x05
+        _8XY5(cpu)
+    elseif n == 0x06
+        _8XY6(cpu)
+    elseif n == 0x07
+        _8XY7(cpu)
+    elseif n == 0x0E
+        _8XYE(cpu)
+    else
+        println("Invalid instruction nibble")
+    end
+end
+
+
+function _MAPE(cpu::CPU)
+    n::UInt8 = cpu.oprand & 0x00FF
+
+    if n == 0x9e
+        _EX9E(cpu)
+    elseif n == 0xa1
+        _EXA1(cpu)
+    else
+        println("Invalid instruction nibble")
+    end
+end
+
+
+function _MAPF(cpu::CPU)
+    n::UInt8 = cpu.oprand & 0x00FF
+
+    if n == 0x07
+        _FX07(cpu)
+    elseif n == 0x15
+        _FX15(cpu)
+    elseif n == 0x18
+        _FX18(cpu)
+    elseif n == 0x1E
+        _FX1E(cpu)
+    elseif n == 0x0A
+        _FX0A(cpu)
+    elseif n == 0x29
+        _FX29(cpu)
+    elseif n == 0x33
+        _FX33(cpu)
+    elseif n == 0x55
+        _FX55(cpu)
+    elseif n == 0x65
+        _FX65(cpu)
+    else
+        println("Invalid instruction nibble")
+    end
+end
+
+
+function _00E0(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _1NNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _00EE(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _2NNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _3XNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _4XNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _5XY0(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _9XY0(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _6XNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _7XNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _8XY0(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _8XY1(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _8XY2(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _8XY3(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _8XY4(cpu::CPU)
+    println("instruction not implemented")
+end
+
+function _8XY5(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _8XY7(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _8XY6(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _8XYE(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _ANNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _BNNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _CXNN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _DXYN(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _EX9E(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _EXA1(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX07(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX15(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX18(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX1E(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX0A(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX29(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX33(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX55(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
+function _FX65(cpu::CPU)
+    println("instruction not implemented")
+end
+
+
 cpu = CPU()
 println(string(cpu.pc, base=16, pad=4))
