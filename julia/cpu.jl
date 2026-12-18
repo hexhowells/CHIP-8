@@ -274,25 +274,33 @@ end
 
 # set VX to VY
 function _8XY0(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
+    cpu.vc[vx] = cpu.vc[vy]
 end
 
 
 # binary OR
 function _8XY1(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
+    cpu.vc[vx] |= cpu.vc[vy]
 end
 
 
 # binary AND
 function _8XY2(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
+    cpu.vc[vx] &= cpu.vc[vy]
 end
 
 
 # binary XOR
 function _8XY3(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
+    cpu.vc[vx] ⊻= cpu.vc[vy]
 end
 
 
@@ -308,43 +316,69 @@ end
 
 # subtract VX - VY
 function _8XY5(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
+
+    if cpu.vc[vx] >= cpu.vc[vy]
+        cpu.vc[0x0F] = 0x01
+    else
+        cpu.vc[0x0F] = 0x00
+    end
+
+    cpu.vc[vx] -= cpu.vc[vy]
 end
 
 
 # subtract VY - VX
 function _8XY7(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
+
+    if cpu.vc[vy] >= cpu.vc[vx]
+        cpu.vc[0x0F] = 0x01
+    else
+        cpu.vc[0x0F] = 0x00
+    end
+
+    cpu.vc[vx] = cpu.vc[vy] - cpu.vc[vx]
 end
 
 
 # 1-bit shift (right)
 function _8XY6(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    cpu.vc[0x0F] = cpu.vc[vx] & 0x01
+    cpu.vc[vx] >>= 0x01
 end
 
 
 # 1-bit shift (left)
 function _8XYE(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    cpu.vc[0x0F] = (cpu.vc[vx] & 0x80) >> 0x07
+    cpu.vc[vx] <<= 0x01
 end
 
 
 # set index
 function _ANNN(cpu::CPU)
-    println("instruction not implemented")
+    cpu.i = cpu.oprand & 0x0FFF
 end
 
 
 # jump with offset
 function _BNNN(cpu::CPU)
-    println("instruction not implemented")
+    cpu.pc = (cpu.oprand & 0x0FFF) + UInt16(cpu.vc[0x00])
 end
 
 
 # random number generator
 function _CXNN(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    random_u8 = rand(Uint8)
+    nn = UInt8(cpu.oprand & 0x00FF)
+    
+    cpu.vc[vx] = random_u8 & nn
 end
 
 
