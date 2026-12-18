@@ -188,61 +188,83 @@ end
 
 # clear screen
 function _00E0(cpu::CPU)
-    println("instruction not implemented")
+    cpu.screen = zeros(UInt8, 32, 64)
 end
 
 
 # jump
 function _1NNN(cpu::CPU)
-    println("instruction not implemented")
+    cpu.pc = cpu.oprand & 0x0FFF
 end
 
 
 # return from subroutine
 function _00EE(cpu::CPU)
-    println("instruction not implemented")
+    cpu.pc = cpu.stack[cpu.sp - 1]
+    cpu.stack[cpu.sp] = 0x0000
+    cpu.sp -= 1
 end
 
 
 # call subroutine
 function _2NNN(cpu::CPU)
-    println("instruction not implemented")
+    cpu.stack[cpu.sp] = cpu.pc
+    cpu.sp += 1
+    cpu.pc = cpu.oprand
 end
 
 
 # skip one instruction if VX == NN
 function _3XNN(cpu::CPU)
-    println("instruction not implemented")
+    vx = (cpu.oprand & 0x0F00) >> 8
+
+    if cpu.vc[vx] == (cpu.oprand & 0x00FF)
+        cpu.pc += 2
 end
 
 
 # skip one instruction if VX != NN
 function _4XNN(cpu::CPU)
-    println("instruction not implemented")
+    vx = (cpu.oprand & 0x0F00) >> 8
+
+    if cpu.vc[vx] != (cpu.oprand & 0x00FF)
+        cpu.pc += 2
 end
 
 
 # skip one instruction if VX == VY
 function _5XY0(cpu::CPU)
-    println("instruction not implemented")
+    vx = (cpu.oprand & 0x0F00) >> 8
+    vy = (cpu.oprand & 0x00F0) >> 4
+
+    if cpu.vc[vx] == cpu.vc[vy]
+        cpu.pc += 2
 end
 
 
 # skip one instruction if VX != VY
 function _9XY0(cpu::CPU)
-    println("instruction not implemented")
+    vx = (cpu.oprand & 0x0F00) >> 8
+    vy = (cpu.oprand & 0x00F0) >> 4
+
+    if cpu.vc[vx] !+ cpu.vc[vy]
+        cpu.pc += 2
 end
 
 
 # set VX to NN
 function _6XNN(cpu::CPU)
-    println("instruction not implemented")
+    vx = (cpu.oprand & 0x0F00) >> 8
+    cpu.vc[vx] = cpu.oprand & 0x00FF
 end
 
 
 # add
 function _7XNN(cpu::CPU)
-    println("instruction not implemented")
+    vx = (cpu.oprand & 0x0F00) >> 8
+    nn = self.oprand & 0x00FF
+
+    cpu.vc[vx] = spu.vc[vx]
 end
 
 
