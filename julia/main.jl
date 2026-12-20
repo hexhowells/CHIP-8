@@ -14,6 +14,9 @@ while true
         run_instruction(cpu)
     end
     
-    display_screen(cpu)
+    if cpu.screen_changed
+        display_screen(cpu)
+        cpu.screen_changed = false
+    end
     sleep(1 / frame_rate)
 end

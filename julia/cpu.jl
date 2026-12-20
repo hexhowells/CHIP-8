@@ -38,6 +38,7 @@ end
     oprand::UInt16 = 0x0000
     delay_timer::UInt8 = 0x00
     sound_timer::UInt8 = 0x00
+    screen_changed::Bool = false
     waiting_for_key::Bool = false
     wait_key_register::UInt8 = 0x00
     wait_key_pressed::Int8 = Int8(-1)
@@ -58,6 +59,7 @@ function reset!(cpu::CPU)
     cpu.opcode = 0x00
     cpu.oprand = 0x0000
     cpu.keys = zeros(UInt8, 16)
+    screen_changed = false
     cpu.wait_key_register = 0x00
     cpu.wait_key_pressed = Int8(-1)
 
@@ -80,7 +82,7 @@ end
 
 
 function display_screen(cpu::CPU)
-    print("\e[2J\e[1;1H")  # clear screen, move cursor to home
+    print("\033c")  # clear screen, move cursor to home
 
     for row in eachrow(cpu.screen)
         for pixel in row
@@ -236,6 +238,7 @@ end
 # clear screen
 function _00E0(cpu::CPU)
     fill!(cpu.screen, 0x00)
+    cpu.screen_changed = true
 end
 
 
@@ -451,6 +454,7 @@ function _DXYN(cpu::CPU)
             end
         end
     end
+    cpu.screen_changed = true
 end
 
 
