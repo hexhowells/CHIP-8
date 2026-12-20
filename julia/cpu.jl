@@ -320,9 +320,9 @@ function _8XY5(cpu::CPU)
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
     if cpu.vc[vx] >= cpu.vc[vy]
-        cpu.vc[0x0F] = 0x01
+        cpu.vc[0x0E] = 0x01
     else
-        cpu.vc[0x0F] = 0x00
+        cpu.vc[0x0E] = 0x00
     end
 
     cpu.vc[vx] -= cpu.vc[vy]
@@ -335,9 +335,9 @@ function _8XY7(cpu::CPU)
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
     if cpu.vc[vy] >= cpu.vc[vx]
-        cpu.vc[0x0F] = 0x01
+        cpu.vc[0x0E] = 0x01
     else
-        cpu.vc[0x0F] = 0x00
+        cpu.vc[0x0E] = 0x00
     end
 
     cpu.vc[vx] = cpu.vc[vy] - cpu.vc[vx]
@@ -347,7 +347,7 @@ end
 # 1-bit shift (right)
 function _8XY6(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
-    cpu.vc[0x0F] = cpu.vc[vx] & 0x01
+    cpu.vc[0x0E] = cpu.vc[vx] & 0x01
     cpu.vc[vx] >>= 0x01
 end
 
@@ -355,7 +355,7 @@ end
 # 1-bit shift (left)
 function _8XYE(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
-    cpu.vc[0x0F] = (cpu.vc[vx] & 0x80) >> 0x07
+    cpu.vc[0x0E] = (cpu.vc[vx] & 0x80) >> 0x07
     cpu.vc[vx] <<= 0x01
 end
 
