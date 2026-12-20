@@ -55,13 +55,18 @@ function reset!(cpu::CPU)
     cpu.vc = zeros(UInt8, 16)
     cpu.screen = zeros(UInt8, 32, 64)
     cpu.memory = init_memory()
+    cpu.opcode = 0x00
+    cpu.oprand = 0x0000
+    cpu.keys = zeros(UInt8, 16)
+    cpu.wait_key_register = 0x00
+    cpu.wait_key_pressed = Int8(-1)
 
     return cpu
 end
 
 
 function clock!(cpu::CPU)
-    ins = UInt16(cpu.memory[cpu.pc]) << 8 | cpu.memory[cpu.pc+1]
+    ins = UInt16(cpu.memory[cpu.pc + 1]) << 8 | cpu.memory[cpu.pc + 2]
     cpu.pc += 2
 
     cpu.opcode = UInt8((ins & 0xF000) >> 12)
@@ -188,7 +193,7 @@ end
 
 # clear screen
 function _00E0(cpu::CPU)
-    cpu.screen = zeros(UInt8, 32, 64)
+    fill!(cpu.screen, 0x00)
 end
 
 
@@ -320,9 +325,9 @@ function _8XY5(cpu::CPU)
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
     if cpu.vc[vx] >= cpu.vc[vy]
-        cpu.vc[0x0E] = 0x01
+        cpu.vc[0x10] = 0x01
     else
-        cpu.vc[0x0E] = 0x00
+        cpu.vc[0x10] = 0x00
     end
 
     cpu.vc[vx] -= cpu.vc[vy]
@@ -335,9 +340,9 @@ function _8XY7(cpu::CPU)
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
     if cpu.vc[vy] >= cpu.vc[vx]
-        cpu.vc[0x0E] = 0x01
+        cpu.vc[0x10] = 0x01
     else
-        cpu.vc[0x0E] = 0x00
+        cpu.vc[0x10] = 0x00
     end
 
     cpu.vc[vx] = cpu.vc[vy] - cpu.vc[vx]
@@ -347,7 +352,7 @@ end
 # 1-bit shift (right)
 function _8XY6(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
-    cpu.vc[0x0E] = cpu.vc[vx] & 0x01
+    cpu.vc[0x10] = cpu.vc[vx] & 0x01
     cpu.vc[vx] >>= 0x01
 end
 
@@ -355,7 +360,7 @@ end
 # 1-bit shift (left)
 function _8XYE(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
-    cpu.vc[0x0E] = (cpu.vc[vx] & 0x80) >> 0x07
+    cpu.vc[0x10] = (cpu.vc[vx] & 0x80) >> 0x07
     cpu.vc[vx] <<= 0x01
 end
 
@@ -384,21 +389,23 @@ end
 
 # display
 function _DXYN(cpu::CPU)
-    vx = (Int((cpu.oprand & 0x0F00) >> 8) % 63 )+ 1
-    vy = (Int((cpu.oprand & 0x00F0) >> 4) % 31) + 1
-    x = cpu.vc[vx]
-    y = cpu.vc[vy]
-    n = cpu.oprand & 0x000F
-    cpu.vc[0xF] = 0
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
+    x = Int(cpu.vc[vx]) % 64
+    y = Int(cpu.vc[vy]) % 32
+    n = Int(cpu.oprand & 0x000F)
+    cpu.vc[0x10] = 0
 
     for r in 1:n
         pixel = cpu.memory[cpu.i + r]
-        for c in 1:8
+        for c in 0:7
             if (pixel & (0x80 >> c)) != 0
-                if cpu.screen[y + r, x + c] == 1
-                    cpu.vc[0xF] = 1
+                col = ((x + c) % 64) + 1
+                row = ((y + r - 1) % 32) + 1
+                if cpu.screen[row, col] == 1
+                    cpu.vc[0x10] = 1
                 end
-                cpu.screen[y + r, x + c] ⊻= 1
+                cpu.screen[row, col] ⊻= 1
             end
         end
     end
@@ -464,7 +471,7 @@ function _FX0A(cpu::CPU)
     end
 
     if cpu.wait_key_pressed == -1
-        for i in 1:15
+        for i in 1:16
             if cpu.keys[i] != 0
                 cpu.wait_key_pressed = Int8(i)
                 break
@@ -474,7 +481,7 @@ function _FX0A(cpu::CPU)
 
     if cpu.wait_key_pressed != -1
         if cpu.keys[cpu.wait_key_pressed] == 0
-            cpu.vc[cpu.wait_key_register] = UInt8(cpu.wait_key_pressed)
+            cpu.vc[cpu.wait_key_register] = UInt8(cpu.wait_key_pressed - 1)
             cpu.waiting_for_key = false
             return
         end
@@ -496,9 +503,9 @@ function _FX33(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     val = cpu.vc[vx]
 
-    cpu.memory[cpu.i] = val / 100
-    cpu.memory[cpu.i+1] = (val / 10) & 10
-    cpu.memory[cpu.i+2] = val % 10
+    cpu.memory[cpu.i + 1] = val ÷ 100
+    cpu.memory[cpu.i + 2] = (val ÷ 10) % 10
+    cpu.memory[cpu.i + 3] = val % 10
 end
 
 
