@@ -604,7 +604,7 @@ func (cpu *CPU) _FX55() {
 
 // load registers from memory
 func (cpu *CPU) _FX65() {
-		vx := uint8((cpu.Oprand & 0x0F00) >> 8)
+	vx := uint8((cpu.Oprand & 0x0F00) >> 8)
 
 	for i := uint8(0); i <= vx; i++ {
 		cpu.Vc[i] = cpu.memory[cpu.I + uint16(i)]
