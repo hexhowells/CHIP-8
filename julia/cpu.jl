@@ -391,9 +391,9 @@ function _DXYN(cpu::CPU)
     n = cpu.oprand & 0x000F
     cpu.vc[0xF] = 0
 
-    for r in 1..n
+    for r in 1:n
         pixel = cpu.memory[cpu.i + r]
-        for c in 1..8
+        for c in 1:8
             if (pixel & (0x80 >> c)) != 0
                 if cpu.screen[(y + UInt8(r))][x + c] == 1
                     cpu.vc[0xF] = 1
@@ -506,7 +506,7 @@ end
 function _FX55(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
-    for i in 1..vx
+    for i in 1:vx
         cpu.memory[cpu.i + UInt16(i)] = cpu.vc[i]
     end
 end
@@ -516,7 +516,7 @@ end
 function _FX65(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
-    for i in 1..vx
+    for i in 1:vx
         cpu.vc[i] = cpu.memory[cpu.i + UInt16(i)]
     end
 end
