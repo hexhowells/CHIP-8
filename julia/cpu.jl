@@ -390,67 +390,118 @@ end
 
 # skip if key
 function _EX9E(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+
+    if cpu.keys[vx] == 0x01
+        cpu.pc += 2
+    end
 end
 
 
 # skip if not key
 function _EXA1(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+
+    if cpu.keys[vx] == 0x00
+        cpu.pc += 2
+    end
 end
 
 
 # set VX to delay timer
 function _FX07(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    cpu.vc[vx] = cpu.delay_timer
 end
 
 
 # set delay timer
 function _FX15(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    cpu.delay_timer = cpu.vc[vx]
 end
 
 
 # set sound timer
 function _FX18(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    cpu.sound_timer = cpu.vc[vx]
 end
 
 
 # add to index
 function _FX1E(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    cpu.i += UInt16(cpu.vc[vx])
 end
 
 
 # get key
 function _FX0A(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    
+    if !cpu.waiting_for_key
+        cpu.waiting_for_key = true
+        cpu.wait_key_register = vx
+        cpu.wait_key_pressed = -1
+    end
+
+    if cpu.wait_key_pressed == -1
+        for i in 1:15
+            if cpu.keys[i] != 0
+                cpu.wait_key_pressed = Int8(i)
+                break
+            end
+        end
+    end
+
+    if cpu.wait_key_pressed != -1
+        if cpu.keys[cpu.wait_key_pressed] == 0
+            cpu.vc[cpu.wait_key_register] = UInt8(cpu.wait_key_pressed)
+            cpu.waiting_for_key = false
+            return
+        end
+    end
+
+    cpu.pc -= 2
 end
 
 
 # font character
 function _FX29(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    cpu.i = UInt16(cpu.vc[vx]) * 0x0005
 end
 
 
 # binary-coded decimal conversion
 function _FX33(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+    val = cpu.vc[vx]
+
+    cpu.memory[cpu.i] = val / 100
+    cpu.memory[cpu.i+1] = (val / 10) & 10
+    cpu.memory[cpu.i+2] = val % 10
 end
 
 
 # store registers into memory
 function _FX55(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+
+    for i in 1..vx
+        cpu.memory[cpu.i + UInt16(i)] = cpu.vc[i]
+    end
 end
 
 
 # load registers from memory
 function _FX65(cpu::CPU)
-    println("instruction not implemented")
+    vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
+
+    for i in 1..vx
+        cpu.vc[i] = cpu.memory[cpu.i + UInt16(i)]
+    end
 end
 
 
