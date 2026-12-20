@@ -384,7 +384,24 @@ end
 
 # display
 function _DXYN(cpu::CPU)
-    println("instruction not implemented")
+    vx = (Int((cpu.oprand & 0x0F00) >> 8) % 63 )+ 1
+    vy = (Int((cpu.oprand & 0x00F0) >> 4) % 31) + 1
+    x = cpu.vc[vx]
+    y = cpu.vc[vy]
+    n = cpu.oprand & 0x000F
+    cpu.vc[0xF] = 0
+
+    for r in 1..n
+        pixel = cpu.memory[cpu.i + r]
+        for c in 1..8
+            if (pixel & (0x80 >> c)) != 0
+                if cpu.screen[(y + UInt8(r))][x + c] == 1
+                    cpu.vc[0xF] = 1
+                end
+                cpu.screen[(y + UInt8(r))][x + c] ⊻= 1
+            end
+        end
+    end
 end
 
 
