@@ -65,6 +65,13 @@ function reset!(cpu::CPU)
 end
 
 
+function load_rom(cpu::CPU, filepath::String)
+    rom = read(filepath, Vector{UInt8})
+    cpu.memory[0x201:end] .= rom
+    cpu.pc = 0x200
+end
+
+
 function clock!(cpu::CPU)
     ins = UInt16(cpu.memory[cpu.pc + 1]) << 8 | cpu.memory[cpu.pc + 2]
     cpu.pc += 2
