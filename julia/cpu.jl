@@ -65,9 +65,44 @@ function reset!(cpu::CPU)
 end
 
 
+function show_state(cpu::CPU)
+    println("CPU state:")
+    println("  pc          = 0x$(string(cpu.pc, base=16, pad=4))")
+    println("  i           = 0x$(string(cpu.i, base=16, pad=4))")
+    println("  vc          = $(cpu.vc)")
+    println("  stack       = $(cpu.stack)")
+    println("  sp          = $(cpu.sp)")
+    println("  opcode      = 0x$(string(cpu.opcode, base=16, pad=2))")
+    println("  oprand      = 0x$(string(cpu.oprand, base=16, pad=4))")
+    println("  delay_timer = $(cpu.delay_timer)")
+    println("  sound_timer = $(cpu.sound_timer)")
+end
+
+
+function display_screen(cpu::CPU)
+    print("\e[2J\e[1;1H")  # clear screen, move cursor to home
+
+    for row in eachrow(cpu.screen)
+        for pixel in row
+            print(pixel == 1 ? '█' : ' ')
+        end
+        println()
+    end
+end
+
+
 function load_rom(cpu::CPU, filepath::String)
-    rom = read(filepath, Vector{UInt8})
-    cpu.memory[0x201:end] .= rom
+    rom = open(filepath) do io
+        buf = Vector{UInt8}(undef, filesize(io))
+        read!(io, buf)
+        buf
+    end
+
+    if length(rom) > length(cpu.memory) - 0x200
+        error("ROM is larger than available memory!")
+    end
+
+    cpu.memory[0x201:0x200+length(rom)] .= rom
     cpu.pc = 0x200
 end
 
