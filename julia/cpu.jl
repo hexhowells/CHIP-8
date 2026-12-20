@@ -200,7 +200,7 @@ end
 
 # return from subroutine
 function _00EE(cpu::CPU)
-    cpu.pc = cpu.stack[cpu.sp - 1]
+    cpu.pc = cpu.stack[cpu.sp]
     cpu.stack[cpu.sp] = 0x0000
     cpu.sp -= 1
 end
@@ -208,8 +208,8 @@ end
 
 # call subroutine
 function _2NNN(cpu::CPU)
-    cpu.stack[cpu.sp] = cpu.pc
     cpu.sp += 1
+    cpu.stack[cpu.sp] = cpu.pc
     cpu.pc = cpu.oprand
 end
 
@@ -368,14 +368,14 @@ end
 
 # jump with offset
 function _BNNN(cpu::CPU)
-    cpu.pc = (cpu.oprand & 0x0FFF) + UInt16(cpu.vc[0x00])
+    cpu.pc = (cpu.oprand & 0x0FFF) + UInt16(cpu.vc[0x01])
 end
 
 
 # random number generator
 function _CXNN(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
-    random_u8 = rand(Uint8)
+    random_u8 = rand(UInt8)
     nn = UInt8(cpu.oprand & 0x00FF)
     
     cpu.vc[vx] = random_u8 & nn
@@ -395,10 +395,10 @@ function _DXYN(cpu::CPU)
         pixel = cpu.memory[cpu.i + r]
         for c in 1:8
             if (pixel & (0x80 >> c)) != 0
-                if cpu.screen[(y + UInt8(r))][x + c] == 1
+                if cpu.screen[y + r, x + c] == 1
                     cpu.vc[0xF] = 1
                 end
-                cpu.screen[(y + UInt8(r))][x + c] ⊻= 1
+                cpu.screen[y + r, x + c] ⊻= 1
             end
         end
     end
