@@ -109,6 +109,11 @@ function load_rom(cpu::CPU, filepath::String)
 end
 
 
+function press_key!(cpu::CPU, num::Integer, down::Bool)
+    cpu.keys[num + 1] = down ? 0x01 : 0x00
+end
+
+
 function clock!(cpu::CPU)
     ins = UInt16(cpu.memory[cpu.pc + 1]) << 8 | cpu.memory[cpu.pc + 2]
     cpu.pc += 2
@@ -584,6 +589,3 @@ function _FX65(cpu::CPU)
     end
 end
 
-
-cpu = CPU()
-println(string(cpu.pc, base=16, pad=4))
