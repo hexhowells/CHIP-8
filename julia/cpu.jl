@@ -115,6 +115,16 @@ function clock!(cpu::CPU)
 
     cpu.opcode = UInt8((ins & 0xF000) >> 12)
     cpu.oprand = ins & 0x0FFF
+
+    run_instruction(cpu)
+
+    if cpu.delay_timer > 0
+        cpu.delay_timer -=1
+    end
+
+    if cpu.sound_timer > 0
+        cpu.sound_timer -= 1
+    end
 end
 
 
