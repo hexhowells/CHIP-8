@@ -59,7 +59,7 @@ function reset!(cpu::CPU)
     cpu.opcode = 0x00
     cpu.oprand = 0x0000
     cpu.keys = zeros(UInt8, 16)
-    screen_changed = false
+    cpu.screen_changed = false
     cpu.wait_key_register = 0x00
     cpu.wait_key_pressed = Int8(-1)
 
@@ -93,7 +93,7 @@ function display_screen(cpu::CPU)
 end
 
 
-function load_rom(cpu::CPU, filepath::String)
+function load_rom!(cpu::CPU, filepath::String)
     rom = open(filepath) do io
         buf = Vector{UInt8}(undef, filesize(io))
         read!(io, buf)
@@ -121,7 +121,7 @@ function clock!(cpu::CPU)
     cpu.opcode = UInt8((ins & 0xF000) >> 12)
     cpu.oprand = ins & 0x0FFF
 
-    run_instruction(cpu)
+    run_instruction!(cpu)
 
     if cpu.delay_timer > 0
         cpu.delay_timer -=1
@@ -133,117 +133,117 @@ function clock!(cpu::CPU)
 end
 
 
-function run_instruction(cpu::CPU)
+function run_instruction!(cpu::CPU)
     if cpu.opcode == 0x00
-        _MAP0(cpu)
+        _MAP0!(cpu)
     elseif cpu.opcode == 0x01
-        _1NNN(cpu)
+        _1NNN!(cpu)
     elseif cpu.opcode == 0x02
-        _2NNN(cpu)
+        _2NNN!(cpu)
     elseif cpu.opcode == 0x03
-        _3XNN(cpu)
+        _3XNN!(cpu)
     elseif cpu.opcode == 0x04
-        _4XNN(cpu)
+        _4XNN!(cpu)
     elseif cpu.opcode == 0x05
-        _5XY0(cpu)
+        _5XY0!(cpu)
     elseif cpu.opcode == 0x06
-        _6XNN(cpu)
+        _6XNN!(cpu)
     elseif cpu.opcode == 0x07
-        _7XNN(cpu)
+        _7XNN!(cpu)
     elseif cpu.opcode == 0x08
-        _MAP8(cpu)
+        _MAP8!(cpu)
     elseif cpu.opcode == 0x09
-        _9XY0(cpu)
+        _9XY0!(cpu)
     elseif cpu.opcode == 0x0A
-        _ANNN(cpu)
+        _ANNN!(cpu)
     elseif cpu.opcode == 0x0B
-        _BNNN(cpu)
+        _BNNN!(cpu)
     elseif cpu.opcode == 0x0C
-        _CXNN(cpu)
+        _CXNN!(cpu)
     elseif cpu.opcode == 0x0D
-        _DXYN(cpu)
+        _DXYN!(cpu)
     elseif cpu.opcode == 0x0E
-        _MAPE(cpu)
+        _MAPE!(cpu)
     elseif cpu.opcode == 0x0F
-        _MAPF(cpu)
+        _MAPF!(cpu)
     end
 end
 
 
-function _MAP0(cpu::CPU)
+function _MAP0!(cpu::CPU)
     n = UInt8(cpu.oprand & 0x000F)
     
     if n == 0x00
-        _00E0(cpu)
+        _00E0!(cpu)
     elseif n == 0x0E
-        _00EE(cpu)
+        _00EE!(cpu)
     else
         println("Invalid instruction nibble")
     end
 end
 
 
-function _MAP8(cpu::CPU)
+function _MAP8!(cpu::CPU)
     n = UInt8(cpu.oprand & 0x000F)
 
     if n == 0x00
-        _8XY0(cpu)
+        _8XY0!(cpu)
     elseif n == 0x01
-        _8XY1(cpu)
+        _8XY1!(cpu)
     elseif n == 0x02
-        _8XY2(cpu)
+        _8XY2!(cpu)
     elseif n == 0x03
-        _8XY3(cpu)
+        _8XY3!(cpu)
     elseif n == 0x04
-        _8XY4(cpu)
+        _8XY4!(cpu)
     elseif n == 0x05
-        _8XY5(cpu)
+        _8XY5!(cpu)
     elseif n == 0x06
-        _8XY6(cpu)
+        _8XY6!(cpu)
     elseif n == 0x07
-        _8XY7(cpu)
+        _8XY7!(cpu)
     elseif n == 0x0E
-        _8XYE(cpu)
+        _8XYE!(cpu)
     else
         println("Invalid instruction nibble")
     end
 end
 
 
-function _MAPE(cpu::CPU)
+function _MAPE!(cpu::CPU)
     n = UInt8(cpu.oprand & 0x00FF)
 
     if n == 0x9e
-        _EX9E(cpu)
+        _EX9E!(cpu)
     elseif n == 0xa1
-        _EXA1(cpu)
+        _EXA1!(cpu)
     else
         println("Invalid instruction nibble")
     end
 end
 
 
-function _MAPF(cpu::CPU)
+function _MAPF!(cpu::CPU)
     n = UInt8(cpu.oprand & 0x00FF)
 
     if n == 0x07
-        _FX07(cpu)
+        _FX07!(cpu)
     elseif n == 0x15
-        _FX15(cpu)
+        _FX15!(cpu)
     elseif n == 0x18
-        _FX18(cpu)
+        _FX18!(cpu)
     elseif n == 0x1E
-        _FX1E(cpu)
+        _FX1E!(cpu)
     elseif n == 0x0A
-        _FX0A(cpu)
+        _FX0A!(cpu)
     elseif n == 0x29
-        _FX29(cpu)
+        _FX29!(cpu)
     elseif n == 0x33
-        _FX33(cpu)
+        _FX33!(cpu)
     elseif n == 0x55
-        _FX55(cpu)
+        _FX55!(cpu)
     elseif n == 0x65
-        _FX65(cpu)
+        _FX65!(cpu)
     else
         println("Invalid instruction nibble")
     end
@@ -251,20 +251,20 @@ end
 
 
 # clear screen
-function _00E0(cpu::CPU)
+function _00E0!(cpu::CPU)
     fill!(cpu.screen, 0x00)
     cpu.screen_changed = true
 end
 
 
 # jump
-function _1NNN(cpu::CPU)
+function _1NNN!(cpu::CPU)
     cpu.pc = cpu.oprand & 0x0FFF
 end
 
 
 # return from subroutine
-function _00EE(cpu::CPU)
+function _00EE!(cpu::CPU)
     cpu.pc = cpu.stack[cpu.sp]
     cpu.stack[cpu.sp] = 0x0000
     cpu.sp -= 1
@@ -272,7 +272,7 @@ end
 
 
 # call subroutine
-function _2NNN(cpu::CPU)
+function _2NNN!(cpu::CPU)
     cpu.sp += 1
     cpu.stack[cpu.sp] = cpu.pc
     cpu.pc = cpu.oprand
@@ -280,7 +280,7 @@ end
 
 
 # skip one instruction if VX == NN
-function _3XNN(cpu::CPU)
+function _3XNN!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
     if cpu.vc[vx] == (cpu.oprand & 0x00FF)
@@ -290,7 +290,7 @@ end
 
 
 # skip one instruction if VX != NN
-function _4XNN(cpu::CPU)
+function _4XNN!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
     if cpu.vc[vx] != (cpu.oprand & 0x00FF)
@@ -300,7 +300,7 @@ end
 
 
 # skip one instruction if VX == VY
-function _5XY0(cpu::CPU)
+function _5XY0!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
@@ -311,7 +311,7 @@ end
 
 
 # skip one instruction if VX != VY
-function _9XY0(cpu::CPU)
+function _9XY0!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
@@ -322,14 +322,14 @@ end
 
 
 # set VX to NN
-function _6XNN(cpu::CPU)
+function _6XNN!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.vc[vx] = UInt8(cpu.oprand & 0x00FF)
 end
 
 
 # add
-function _7XNN(cpu::CPU)
+function _7XNN!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     nn = UInt8(cpu.oprand & 0x00FF)
 
@@ -338,7 +338,7 @@ end
 
 
 # set VX to VY
-function _8XY0(cpu::CPU)
+function _8XY0!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
     cpu.vc[vx] = cpu.vc[vy]
@@ -346,7 +346,7 @@ end
 
 
 # binary OR
-function _8XY1(cpu::CPU)
+function _8XY1!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
     cpu.vc[vx] |= cpu.vc[vy]
@@ -354,7 +354,7 @@ end
 
 
 # binary AND
-function _8XY2(cpu::CPU)
+function _8XY2!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
     cpu.vc[vx] &= cpu.vc[vy]
@@ -362,7 +362,7 @@ end
 
 
 # binary XOR
-function _8XY3(cpu::CPU)
+function _8XY3!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
     cpu.vc[vx] ⊻= cpu.vc[vy]
@@ -370,7 +370,7 @@ end
 
 
 # add VX + VY
-function _8XY4(cpu::CPU)
+function _8XY4!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
@@ -380,7 +380,7 @@ function _8XY4(cpu::CPU)
 end
 
 # subtract VX - VY
-function _8XY5(cpu::CPU)
+function _8XY5!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
@@ -395,7 +395,7 @@ end
 
 
 # subtract VY - VX
-function _8XY7(cpu::CPU)
+function _8XY7!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
 
@@ -410,7 +410,7 @@ end
 
 
 # 1-bit shift (right)
-function _8XY6(cpu::CPU)
+function _8XY6!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.vc[0x10] = cpu.vc[vx] & 0x01
     cpu.vc[vx] >>= 0x01
@@ -418,7 +418,7 @@ end
 
 
 # 1-bit shift (left)
-function _8XYE(cpu::CPU)
+function _8XYE!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.vc[0x10] = (cpu.vc[vx] & 0x80) >> 0x07
     cpu.vc[vx] <<= 0x01
@@ -426,19 +426,19 @@ end
 
 
 # set index
-function _ANNN(cpu::CPU)
+function _ANNN!(cpu::CPU)
     cpu.i = cpu.oprand & 0x0FFF
 end
 
 
 # jump with offset
-function _BNNN(cpu::CPU)
+function _BNNN!(cpu::CPU)
     cpu.pc = (cpu.oprand & 0x0FFF) + UInt16(cpu.vc[0x01])
 end
 
 
 # random number generator
-function _CXNN(cpu::CPU)
+function _CXNN!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     random_u8 = rand(UInt8)
     nn = UInt8(cpu.oprand & 0x00FF)
@@ -448,7 +448,7 @@ end
 
 
 # display
-function _DXYN(cpu::CPU)
+function _DXYN!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     vy = Int((cpu.oprand & 0x00F0) >> 4) + 1
     x = Int(cpu.vc[vx]) % 64
@@ -474,7 +474,7 @@ end
 
 
 # skip if key
-function _EX9E(cpu::CPU)
+function _EX9E!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
     if cpu.keys[vx] == 0x01
@@ -484,7 +484,7 @@ end
 
 
 # skip if not key
-function _EXA1(cpu::CPU)
+function _EXA1!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
     if cpu.keys[vx] == 0x00
@@ -494,35 +494,35 @@ end
 
 
 # set VX to delay timer
-function _FX07(cpu::CPU)
+function _FX07!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.vc[vx] = cpu.delay_timer
 end
 
 
 # set delay timer
-function _FX15(cpu::CPU)
+function _FX15!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.delay_timer = cpu.vc[vx]
 end
 
 
 # set sound timer
-function _FX18(cpu::CPU)
+function _FX18!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.sound_timer = cpu.vc[vx]
 end
 
 
 # add to index
-function _FX1E(cpu::CPU)
+function _FX1E!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.i += UInt16(cpu.vc[vx])
 end
 
 
 # get key
-function _FX0A(cpu::CPU)
+function _FX0A!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     
     if !cpu.waiting_for_key
@@ -553,14 +553,14 @@ end
 
 
 # font character
-function _FX29(cpu::CPU)
+function _FX29!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     cpu.i = UInt16(cpu.vc[vx]) * 0x0005
 end
 
 
 # binary-coded decimal conversion
-function _FX33(cpu::CPU)
+function _FX33!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
     val = cpu.vc[vx]
 
@@ -571,7 +571,7 @@ end
 
 
 # store registers into memory
-function _FX55(cpu::CPU)
+function _FX55!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
     for i in 1:vx
@@ -581,7 +581,7 @@ end
 
 
 # load registers from memory
-function _FX65(cpu::CPU)
+function _FX65!(cpu::CPU)
     vx = Int((cpu.oprand & 0x0F00) >> 8) + 1
 
     for i in 1:vx

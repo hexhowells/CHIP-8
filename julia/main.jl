@@ -22,7 +22,7 @@ function main()
     cycles_per_frame = 8
 
     cpu = CPU()
-    load_rom(cpu, rom)
+    load_rom!(cpu, rom)
 
     terminal = REPL.Terminals.TTYTerminal("", stdin, stdout, stderr)
     REPL.Terminals.raw!(terminal, true)
