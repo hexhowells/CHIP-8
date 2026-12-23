@@ -1,12 +1,18 @@
+ENV["TACHIKOMA_WIN_CONSOLE_INPUT"] = "0"
+
 include("cpu.jl")
+
 using REPL
+using Tachikoma
+
+@tachikoma_app
 
 
-# chip-8 keypad layout:
-#   1 2 3 4
-#   q w e r
-#   a s d f
-#   z x c v
+const SCREEN_ROWS = 32
+const SCREEN_COLS = 64
+const FRAME_RATE = 60
+const CYCLES_PER_FRAME = 8
+
 const KEYMAP = Dict(
     '1' => 0x01, '2' => 0x02, '3' => 0x03, '4' => 0x0C,
     'q' => 0x04, 'w' => 0x05, 'e' => 0x06, 'r' => 0x0D,
@@ -15,58 +21,80 @@ const KEYMAP = Dict(
 )
 
 
-function main()
+@kwdef mutable struct Emu <: Model
+    cpu::CPU = CPU()
+    quit::Bool = false
+end
+
+should_quit(model::Emu) = model.quit
+
+
+function init_emu()
     rom = length(ARGS) > 0 ? ARGS[1] : joinpath(@__DIR__, "..", "roms", "test-opcode.ch8")
 
-    frame_rate = 60
-    cycles_per_frame = 8
+    emu = Emu()
+    load_rom!(emu.cpu, rom)
+    
+    return emu
+end
 
-    cpu = CPU()
-    load_rom!(cpu, rom)
 
-    terminal = REPL.Terminals.TTYTerminal("", stdin, stdout, stderr)
-    REPL.Terminals.raw!(terminal, true)
-
-    keys = Channel{Char}(32)
-    reader = @async begin
-        try
-            while true
-                put!(keys, read(stdin, Char))
-            end
-        catch
-            # stdin closed
+function update!(model::Emu, event::KeyEvent)
+    if event.key == :escape || event.key == :ctrl_c
+        model.quit = true
+    elseif event.key == :char
+        key = lowercase(event.char)
+        if haskey(KEYMAP, key)
+            press_key!(model.cpu, KEYMAP[key], true)
         end
-    end
-
-    running = true
-    try
-        while running && !istaskdone(reader)
-            while isready(keys)
-                key = take!(keys)
-                if key == '\e'  # esc key - quit the emulator
-                    running = false
-                    break
-                elseif haskey(KEYMAP, key)
-                    press_key!(cpu, KEYMAP[key], true)
-                end
-            end
-
-            for _ in 1:cycles_per_frame
-                clock!(cpu)
-            end
-
-            if cpu.screen_changed
-                display_screen(cpu)
-                cpu.screen_changed = false
-            end
-
-            fill!(cpu.keys, 0x00)
-
-            sleep(1 / frame_rate)
-        end
-    finally
-        REPL.Terminals.raw!(terminal, false)
     end
 end
 
-main()
+
+function draw_text!(buffer, start_x::Int, row_y::Int, max_width::Int, text::String, style)
+    for (offset, char) in enumerate(text)
+        offset > max_width && break
+        set_char!(buffer, start_x + offset - 1, row_y, char, style)
+    end
+end
+
+
+function show_state!(area, buffer, cpu)
+    state = [
+        "[pc]     $(cpu.pc)", 
+        "[i]      $(cpu.i)",
+        "[sp]     $(cpu.sp)",
+        "[opcode] $(cpu.opcode)",
+        "[oprand] $(cpu.oprand)",
+        "[vc]     $(join(Int.(cpu.vc), " "))",
+    ]
+    
+    for i in eachindex(state)
+        draw_text!(buffer, area.x+32, area.y+1+i, area.width, state[i], tstyle(:accent))
+    end
+end
+
+
+function view(model::Emu, frame::Frame)
+    for _ in 1:CYCLES_PER_FRAME
+        clock!(model.cpu)
+    end
+    fill!(model.cpu.keys, 0x00)
+
+    area = frame.area
+    buffer = frame.buffer
+
+    header = " CHIP-8 Emulator | [Esc/ctrl+c] Quit "
+    draw_text!(buffer, area.x, area.y, area.width, header, tstyle(:success))
+
+    show_state!(area, buffer, model.cpu)
+
+    for row in 1:SCREEN_ROWS, col in 1:SCREEN_COLS
+        model.cpu.screen[row, col] != 0x00 || continue
+        set_char!(buffer, area.x + col - 1, area.y + row, '█')
+    end
+end
+
+
+emu = init_emu()
+app(emu)
