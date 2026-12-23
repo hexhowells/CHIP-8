@@ -72,7 +72,7 @@ function show_state!(area, buffer, cpu)
     ]
     
     for i in eachindex(state)
-        draw_text!(buffer, area.x+65, area.y+i, area.width, state[i], tstyle(:accent))
+        draw_text!(buffer, area.x+130, area.y+i+2, area.width, state[i], tstyle(:accent))
     end
 end
 
@@ -86,16 +86,22 @@ function view(model::Emu, frame::Frame)
     area = frame.area
     buffer = frame.buffer
 
-    header = " CHIP-8 Emulator | [Esc/ctrl+c] Quit "
-    draw_text!(buffer, area.x, area.y, area.width, header, tstyle(:success))
+    header = "CHIP-8 Emulator | [Esc/ctrl+c] Quit"
+    draw_text!(buffer, area.x+130, area.y, area.width, header, tstyle(:success))
 
     show_state!(area, buffer, model.cpu)
 
     for row in 1:SCREEN_ROWS, col in 1:SCREEN_COLS
-        #model.cpu.screen[row, col] != 0x00 || continue
-        cell = model.cpu.screen[row, col] != 0x00 ? '█' : '·'
-        style = model.cpu.screen[row, col] != 0x00 ? tstyle(:text) : tstyle(:text_dim)
-        set_char!(buffer, area.x + col - 1, area.y + row, cell, style)
+        y_offset = area.y + row - 1
+        x_offset_1 = area.x + (col*2)-1
+        x_offset_2 = area.x + (col*2)
+        if model.cpu.screen[row, col] != 0x00
+            set_char!(buffer, x_offset_1, y_offset, '█', tstyle(:text))
+            set_char!(buffer, x_offset_2, y_offset, '█', tstyle(:text))
+        else
+            set_char!(buffer, x_offset_1, y_offset, '·', tstyle(:text_dim))
+            set_char!(buffer, x_offset_2, y_offset, ' ', tstyle(:text_dim))
+        end
     end
 end
 
