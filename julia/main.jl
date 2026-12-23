@@ -61,6 +61,8 @@ end
 
 function show_state!(area, buffer, cpu)
     state = [
+        "CHIP-8 CPU State", 
+        "================", "",
         "[pc]     $(cpu.pc)", 
         "[i]      $(cpu.i)",
         "[sp]     $(cpu.sp)",
@@ -70,7 +72,7 @@ function show_state!(area, buffer, cpu)
     ]
     
     for i in eachindex(state)
-        draw_text!(buffer, area.x+32, area.y+1+i, area.width, state[i], tstyle(:accent))
+        draw_text!(buffer, area.x+65, area.y+i, area.width, state[i], tstyle(:accent))
     end
 end
 
@@ -90,8 +92,10 @@ function view(model::Emu, frame::Frame)
     show_state!(area, buffer, model.cpu)
 
     for row in 1:SCREEN_ROWS, col in 1:SCREEN_COLS
-        model.cpu.screen[row, col] != 0x00 || continue
-        set_char!(buffer, area.x + col - 1, area.y + row, '█')
+        #model.cpu.screen[row, col] != 0x00 || continue
+        cell = model.cpu.screen[row, col] != 0x00 ? '█' : '·'
+        style = model.cpu.screen[row, col] != 0x00 ? tstyle(:text) : tstyle(:text_dim)
+        set_char!(buffer, area.x + col - 1, area.y + row, cell, style)
     end
 end
 
