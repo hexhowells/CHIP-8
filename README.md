@@ -12,6 +12,7 @@ The purpose of this repo is to contain implementations of the CHIP-8 emulator in
 ## Languages
 - [X] Go
 - [X] Rust
+- [X] Julia
 - [ ] Python
 - [ ] C
 - [ ] Nim
